@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NetWatch — Network Monitor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="scanline"></div>
+
+  <aside class="sidebar">
+    <div class="logo">
+      <span class="logo-icon"><i class="fa-solid fa-hexagon-nodes"></i></span>
+      <span class="logo-text">NetWatch</span>
+    </div>
+    <nav class="nav">
+      <a class="nav-item active" href="#" data-page="dashboard"><i class="fa-solid fa-gauge-high"></i><span>Dashboard</span></a>
+      <a class="nav-item" href="#" data-page="devices"><i class="fa-solid fa-server"></i><span>Devices</span></a>
+      <a class="nav-item" href="#" data-page="traffic"><i class="fa-solid fa-wave-square"></i><span>Traffic</span></a>
+      <a class="nav-item" href="#" data-page="alerts"><i class="fa-solid fa-triangle-exclamation"></i><span>Alerts</span><span class="nav-badge">3</span></a>
+      <a class="nav-item" href="#" data-page="topology"><i class="fa-solid fa-diagram-project"></i><span>Topology</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <a class="nav-item" href="#"><i class="fa-solid fa-gear"></i><span>Settings</span></a>
+      <div class="health-indicator">
+        <div class="health-dot pulse-green"></div>
+        <span>All systems nominal</span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- DASHBOARD PAGE -->
+    <div class="page active" id="page-dashboard">
+      <header class="topbar">
+        <div>
+          <h1 class="page-title">Dashboard</h1>
+          <p class="page-sub">Live network overview &mdash; auto-refreshing every 5s</p>
+        </div>
+        <div class="topbar-right">
+          <span class="status-badge online"><span class="dot"></span>22 Online</span>
+          <span class="status-badge offline"><span class="dot"></span>2 Offline</span>
+          <span class="status-badge warn"><span class="dot"></span>3 Alerts</span>
+          <button class="btn-refresh" id="refreshBtn"><i class="fa-solid fa-rotate"></i> Refresh</button>
+        </div>
+      </header>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-icon green"><i class="fa-solid fa-signal"></i></div>
+          <div>
+            <div class="metric-label">Uptime</div>
+            <div class="metric-value">99.7%</div>
+            <div class="metric-sub">Last 30 days</div>
+          </div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon blue"><i class="fa-solid fa-bolt"></i></div>
+          <div>
+            <div class="metric-label">Throughput</div>
+            <div class="metric-value" id="tp-val">2.4 Gbps</div>
+            <div class="metric-sub">In + out combined</div>
+          </div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon amber"><i class="fa-solid fa-clock"></i></div>
+          <div>
+            <div class="metric-label">Avg latency</div>
+            <div class="metric-value" id="lat-val">12 ms</div>
+            <div class="metric-sub">Across all nodes</div>
+          </div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon red"><i class="fa-solid fa-droplet-slash"></i></div>
+          <div>
+            <div class="metric-label">Packet loss</div>
+            <div class="metric-value">0.02%</div>
+            <div class="metric-sub">Below threshold</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <!-- Traffic chart -->
+        <div class="card wide">
+          <div class="card-header">
+            <span class="card-title"><i class="fa-solid fa-chart-line"></i> Throughput</span>
+            <div class="btn-group">
+              <button class="tgl active" data-range="1h">1h</button>
+              <button class="tgl" data-range="6h">6h</button>
+              <button class="tgl" data-range="24h">24h</button>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="tpChart" role="img" aria-label="Throughput over time">Throughput chart</canvas></div>
+          <div class="chart-legend">
+            <span><span class="leg-dot blue-dot"></span>Inbound</span>
+            <span><span class="leg-dot green-dot"></span>Outbound</span>
+          </div>
+        </div>
+
+        <!-- Bandwidth bars -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><i class="fa-solid fa-gauge"></i> Bandwidth usage</span>
+            <span class="live-tag">LIVE</span>
+          </div>
+          <div class="bw-list">
+            <div class="bw-row">
+              <div class="bw-label"><span>Internet uplink</span><span id="b1">78%</span></div>
+              <div class="bw-track"><div class="bw-fill blue-fill" id="bf1" style="width:78%"></div></div>
+            </div>
+            <div class="bw-row">
+              <div class="bw-label"><span>LAN segment A</span><span id="b2">45%</span></div>
+              <div class="bw-track"><div class="bw-fill green-fill" id="bf2" style="width:45%"></div></div>
+            </div>
+            <div class="bw-row">
+              <div class="bw-label"><span>LAN segment B</span><span id="b3">62%</span></div>
+              <div class="bw-track"><div class="bw-fill green-fill" id="bf3" style="width:62%"></div></div>
+            </div>
+            <div class="bw-row">
+              <div class="bw-label"><span>DB replication</span><span id="b4" class="danger-text">91%</span></div>
+              <div class="bw-track"><div class="bw-fill amber-fill" id="bf4" style="width:91%"></div></div>
+            </div>
+            <div class="bw-row">
+              <div class="bw-label"><span>VPN tunnel</span><span id="b5">33%</span></div>
+              <div class="bw-track"><div class="bw-fill blue-fill" id="bf5" style="width:33%"></div></div>
+            </div>
+          </div>
+
+          <div class="card-divider"></div>
+
+          <div class="card-subtitle"><i class="fa-solid fa-bell"></i> Recent alerts</div>
+          <div class="alert-list">
+            <div class="alert-row crit">
+              <i class="fa-solid fa-circle-xmark alert-icon"></i>
+              <div>
+                <div class="alert-msg">SW-07 unreachable — SNMP timeout after 3 retries</div>
+                <div class="alert-time">2 min ago</div>
+              </div>
+            </div>
+            <div class="alert-row warn">
+              <i class="fa-solid fa-triangle-exclamation alert-icon"></i>
+              <div>
+                <div class="alert-msg">DB-03 CPU sustained above 85% for 10 min</div>
+                <div class="alert-time">9 min ago</div>
+              </div>
+            </div>
+            <div class="alert-row info">
+              <i class="fa-solid fa-circle-info alert-icon"></i>
+              <div>
+                <div class="alert-msg">DB replication bandwidth nearing cap (91%)</div>
+                <div class="alert-time">14 min ago</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Device table -->
+      <div class="card" style="margin-top:16px">
+        <div class="card-header">
+          <span class="card-title"><i class="fa-solid fa-server"></i> Devices</span>
+          <span class="card-count">24 total</span>
+        </div>
+        <div class="table-wrap">
+          <table class="device-table">
+            <thead><tr><th>Name</th><th>IP address</th><th>Type</th><th>Status</th><th>Latency</th><th>CPU</th><th>Uptime</th></tr></thead>
+            <tbody id="deviceTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEVICES PAGE -->
+    <div class="page" id="page-devices">
+      <header class="topbar">
+        <div><h1 class="page-title">Devices</h1><p class="page-sub">All monitored network nodes</p></div>
+        <div class="topbar-right">
+          <input class="search-input" type="text" placeholder="Search devices..." id="deviceSearch" />
+          <button class="btn-refresh"><i class="fa-solid fa-plus"></i> Add device</button>
+        </div>
+      </header>
+      <div class="card">
+        <div class="table-wrap">
+          <table class="device-table">
+            <thead><tr><th>Name</th><th>IP address</th><th>Type</th><th>Status</th><th>Latency</th><th>CPU</th><th>Uptime</th><th>Actions</th></tr></thead>
+            <tbody id="devicesPageBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRAFFIC PAGE -->
+    <div class="page" id="page-traffic">
+      <header class="topbar">
+        <div><h1 class="page-title">Traffic analysis</h1><p class="page-sub">Protocol and port breakdown</p></div>
+      </header>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="fa-solid fa-chart-pie"></i> Protocol breakdown</span></div>
+          <div class="chart-wrap" style="height:220px"><canvas id="protoChart" role="img" aria-label="Protocol breakdown pie chart">Protocol chart</canvas></div>
+          <div class="proto-legend" id="protoLegend"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="fa-solid fa-list-ol"></i> Top talkers</span></div>
+          <div class="talker-list" id="talkerList"></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <div class="card-header"><span class="card-title"><i class="fa-solid fa-table"></i> Active connections</span><span class="live-tag">LIVE</span></div>
+        <div class="table-wrap">
+          <table class="device-table">
+            <thead><tr><th>Source</th><th>Destination</th><th>Protocol</th><th>Port</th><th>Bytes</th><th>State</th></tr></thead>
+            <tbody id="connTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALERTS PAGE -->
+    <div class="page" id="page-alerts">
+      <header class="topbar">
+        <div><h1 class="page-title">Alerts</h1><p class="page-sub">Active and historical events</p></div>
+        <div class="topbar-right"><button class="btn-refresh"><i class="fa-solid fa-check-double"></i> Acknowledge all</button></div>
+      </header>
+      <div class="card">
+        <div class="alert-full-list" id="alertFull"></div>
+      </div>
+    </div>
+
+    <!-- TOPOLOGY PAGE -->
+    <div class="page" id="page-topology">
+      <header class="topbar">
+        <div><h1 class="page-title">Topology</h1><p class="page-sub">Network map</p></div>
+      </header>
+      <div class="card topo-card">
+        <canvas id="topoCanvas" aria-label="Network topology map"></canvas>
+      </div>
+    </div>
+  </main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
